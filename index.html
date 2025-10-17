@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magical Confetti Party Greeting</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ff6a00, #ee0979);
+      overflow: hidden;
+      color: #fff;
+      position: relative;
+      touch-action: manipulation;
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      display: flex;
+      align-items: center;
+      z-index: 2;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .wave {
+      display: inline-block;
+      margin-right: 15px;
+      animation: wave 1.5s infinite;
+      transform-origin: 70% 70%;
+    }
+
+    @keyframes wave {
+      0% { transform: rotate(0deg); }
+      15% { transform: rotate(15deg); }
+      30% { transform: rotate(-10deg); }
+      45% { transform: rotate(15deg); }
+      60% { transform: rotate(-10deg); }
+      75% { transform: rotate(15deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .emoji {
+      position: absolute;
+      font-size: 2.5rem;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-150px) scale(1.2); opacity: 0; }
+    }
+
+    @keyframes fallDown {
+      0% { transform: translateY(-50px) scale(1); opacity: 1; }
+      100% { transform: translateY(150vh) scale(1.2); opacity: 0; }
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #fff;
+      color: #ff6a00;
+      font-weight: bold;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      transition: transform 0.1s;
+    }
+
+    button:active { transform: scale(0.95); }
+  </style>
+</head>
+<body>
+  <h1>
+    <span class="wave">👋</span> Hello!
+    <button id="partyBtn">🎉 Party Mode! 🎉</button>
+  </h1>
+
+  <audio id="partySound" src="https://www.soundjay.com/button/sounds/button-09.mp3" preload="auto"></audio>
+
+  <script>
+    const body = document.body;
+    const emojis = ['😊', '❤️', '🌟', '😎', '🐱', '🎉', '✨'];
+    const partyBtn = document.getElementById('partyBtn');
+    const partySound = document.getElementById('partySound');
+
+    function createEmoji(x, y, duration = null, direction = 'up') {
+      const emoji = document.createElement('div');
+      emoji.className = 'emoji';
+      emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      emoji.style.left = x - 20 + 'px';
+      emoji.style.top = y - 20 + 'px';
+      const animDuration = duration || (2 + Math.random() * 2) + 's';
+      emoji.style.animationDuration = animDuration;
+      emoji.style.animationName = direction === 'up' ? 'floatUp' : 'fallDown';
+      body.appendChild(emoji);
+
+      setTimeout(() => {
+        if (emoji.parentNode) body.removeChild(emoji);
+      }, parseFloat(animDuration) * 1000);
+    }
+
+    // Tap/click emojis
+    body.addEventListener('click', e => createEmoji(e.clientX, e.clientY));
+    body.addEventListener('touchstart', e => {
+      const touch = e.touches[0];
+      createEmoji(touch.clientX, touch.clientY);
+    });
+
+    // Continuous floating-up background emojis
+    setInterval(() => {
+      const x = Math.random() * window.innerWidth;
+      const y = window.innerHeight + 30;
+      createEmoji(x, y, 4 + Math.random() * 3, 'up');
+    }, 500);
+
+    // Subtle continuous falling confetti emojis
+    setInterval(() => {
+      const x = Math.random() * window.innerWidth;
+      const y = -50;
+      createEmoji(x, y, 4 + Math.random() * 3, 'down');
+    }, 400);
+
+    // Full-screen Party Mode with bursts and sound
+    partyBtn.addEventListener('click', () => {
+      partySound.currentTime = 0;
+      partySound.play();
+
+      const partyDuration = 5000; // 5 seconds
+      const intervalTime = 100;
+
+      const partyInterval = setInterval(() => {
+        for (let i = 0; i < 15; i++) {
+          // Floating up emoji
+          const xUp = Math.random() * window.innerWidth;
+          const yUp = Math.random() * window.innerHeight;
+          createEmoji(xUp, yUp, 3 + Math.random() * 2, 'up');
+
+          // Falling emoji
+          const xDown = Math.random() * window.innerWidth;
+          const yDown = -50;
+          createEmoji(xDown, yDown, 3 + Math.random() * 2, 'down');
+        }
+      }, intervalTime);
+
+      setTimeout(() => clearInterval(partyInterval), partyDuration);
+    });
+  </script>
+</body>
+</html>
